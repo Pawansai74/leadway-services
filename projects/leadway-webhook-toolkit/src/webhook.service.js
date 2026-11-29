@@ -1,13 +1,13 @@
 import {
   createWebhookMetadata,
   normalizeEventName
-} from "../utils/webhook.utils.js";
+} from "./utils/webhook.utils.js";
 
 import {
   validateWebhookPayload,
   validateEventName,
   validateWebhookSource
-} from "../utils/webhook.validator.js";
+} from "./utils/webhook.validator.js";
 
 /**
  * Process and normalize an incoming webhook.
