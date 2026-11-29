@@ -1,27 +1,21 @@
 {
-  "name": "@leadway/ webhook-toolkit",
+  "name": "leadway-webhook-toolkit",
   "version": "0.1.0",
-  "description": "A lightweight toolkit for receiving, validating, processing, and managing webhook events.",
-  "private": false,
-  "license": "MIT",
+  "description": "Reusable webhook infrastructure for Leadway Services",
+  "main": "src/index.js",
   "type": "module",
   "scripts": {
-    "dev": "tsx src/server.ts",
-    "build": "tsc",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "lint": "eslint ."
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test"
   },
-  "dependencies": {
-    "express": "^5.1.0",
-    "zod": "^4.0.0"
-  },
-  "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.0.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.8.0",
-    "vitest": "^3.0.0",
-    "eslint": "^9.0.0"
-  }
+  "keywords": [
+    "webhook",
+    "automation",
+    "leadway",
+    "crm",
+    "integration"
+  ],
+  "author": "Leadway Services",
+  "license": "MIT"
 }
