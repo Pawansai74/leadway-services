@@ -1,4 +1,5 @@
 import http from "node:http";
+import { handleWebhookRoutes } from "./routes/webhook.routes.js";
 
 export function startServer() {
   const PORT = process.env.PORT || 3000;
@@ -18,6 +19,10 @@ export function startServer() {
 
       return;
     }
+
+    const handled = handleWebhookRoutes(req, res);
+
+    if (handled) return;
 
     res.writeHead(404, {
       "Content-Type": "application/json"
