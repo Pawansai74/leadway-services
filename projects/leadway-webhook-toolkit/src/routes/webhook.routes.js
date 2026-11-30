@@ -1,5 +1,5 @@
-
 import { processIncomingWebhook } from "../webhook.service.js";
+import { verifyWebhookSignature } from "../security/webhook.signature.js";
 
 const MAX_BODY_SIZE = 1024 * 1024; // 1 MB
 
@@ -34,6 +34,7 @@ export async function handleWebhookRoutes(req, res) {
       const chunks = [];
       let bodySize = 0;
 
+      // Read the raw request body
       for await (const chunk of req) {
         bodySize += chunk.length;
 
@@ -59,8 +60,36 @@ export async function handleWebhookRoutes(req, res) {
         return true;
       }
 
+      // Preserve the raw body for signature verification
       const body = Buffer.concat(chunks).toString("utf8");
 
+      // Verify signatures when WEBHOOK_SECRET is configured
+      const webhookSecret = process.env.WEBHOOK_SECRET;
+
+      if (webhookSecret) {
+        const signatureHeader = req.headers["x-webhook-signature"];
+
+        const signature = Array.isArray(signatureHeader)
+          ? signatureHeader[0]
+          : signatureHeader;
+
+        const isValidSignature = verifyWebhookSignature(
+          body,
+          signature,
+          webhookSecret
+        );
+
+        if (!isValidSignature) {
+          sendJson(res, 401, {
+            success: false,
+            error: "Invalid webhook signature"
+          });
+
+          return true;
+        }
+      }
+
+      // Parse JSON only after signature verification
       let payload;
 
       try {
@@ -76,6 +105,7 @@ export async function handleWebhookRoutes(req, res) {
 
       // Identify source from header, if provided
       const sourceHeader = req.headers["x-webhook-source"];
+
       const source = Array.isArray(sourceHeader)
         ? sourceHeader[0]
         : sourceHeader || "unknown";
